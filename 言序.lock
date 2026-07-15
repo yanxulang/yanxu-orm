@@ -1,0 +1,42 @@
+lock_version = 2
+manifest_checksum = "1f81d6d1aa563481c5a25f60fe5ebf27d892946494cba24a3e769fa6cd9ff63c"
+target = "x86_64-pc-windows-msvc"
+generator = "1.1.6"
+
+[root_dependencies]
+"言库" = "言库@0.1.0#52875d5e81f8-a20beeeefe032d0d"
+"言验" = "言验@0.1.0#180cdebe82f8-17218557b12c5a3b"
+
+[root_dev_dependencies]
+
+[[package]]
+id = "言库@0.1.0#52875d5e81f8-a20beeeefe032d0d"
+name = "言库"
+version = "0.1.0"
+source = "git:https://github.com/yanxulang/yanxu-db.git"
+revision = "354a9b1d756276de06cd707606e4630323401e0b"
+checksum = "a20beeeefe032d0d256b2858dbfb96377f5676603f928d40592965a476f3a5bd"
+entry = "src/言库.yx"
+target = "x86_64-pc-windows-msvc"
+minimum_yanxu = ">=1.1.6"
+
+[package.dependencies]
+
+[package.exports]
+"默认" = "src/言库.yx"
+
+[[package]]
+id = "言验@0.1.0#180cdebe82f8-17218557b12c5a3b"
+name = "言验"
+version = "0.1.0"
+source = "git:https://github.com/yanxulang/yanxu-validate.git"
+revision = "5d19fb86159d8eaa12a252a92a230a8052260cbe"
+checksum = "17218557b12c5a3bc763126d4c23668718cd854d38713b976a3dd5387ca96a3f"
+entry = "src/言验.yx"
+target = "x86_64-pc-windows-msvc"
+minimum_yanxu = ">=1.1.6"
+
+[package.dependencies]
+
+[package.exports]
+"默认" = "src/言验.yx"

@@ -8,20 +8,161 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  quality:
+    name: 四数据库与稳定版质量门禁
     runs-on: ubuntu-latest
+    timeout-minutes: 75
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_DB: yanxu_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d yanxu_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_ROOT_HOST: "%"
+          MYSQL_DATABASE: yanxu_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot --silent"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1"
+          MARIADB_ROOT_HOST: "%"
+          MARIADB_DATABASE: yanxu_test
+        ports:
+          - 3307:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
         with:
           repository: YanXuLang/yanxu
-          path: .yanxu
-          ref: v1.1.6
-      - name: Build Yanxu 1.1.6
-        run: cargo build --manifest-path .yanxu/Cargo.toml --locked --bin yanxu
-      - name: Check, test and compile
+          path: .yanxu/toolchain
+          ref: v1.1.12
+      - name: 构建言序 1.1.12
+        run: cargo build --manifest-path .yanxu/toolchain/Cargo.toml --locked --release --bin yanxu
+      - name: 清单、权限与项目结构
+        shell: sh
         run: |
-          .yanxu/target/debug/yanxu 包 锁 .
-          .yanxu/target/debug/yanxu 查 src/言映.yx
-          .yanxu/target/debug/yanxu 试 tests --json
-          .yanxu/target/debug/yanxu 编 . -o "$RUNNER_TEMP/yanxu-orm.yxb"
+          set -eu
+          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
+          "$yanxu" 包 .
+          for file in README.md LICENSE CHANGELOG.md docs/API.md; do test -s "$file"; done
+          test "$(find tests -type f -name '*.yx' | wc -l)" -eq 14
+          test "$(find integration -type f -name '主.yx' | wc -l)" -eq 1
+          grep -F '言序 = ">=1.1.12"' 言序.toml
+          grep -F '许可 = "MIT"' 言序.toml
+          grep -F '文件 = []' 言序.toml
+          grep -F '网络 = []' 言序.toml
+          grep -F 'TCP监听 = []' 言序.toml
+          grep -F 'UDP绑定 = []' 言序.toml
+          grep -F '环境 = []' 言序.toml
+          grep -F '进程 = false' 言序.toml
+          grep -F '原生扩展 = false' 言序.toml
+      - name: 锁文件、静态检查、规格与构建
+        shell: sh
+        run: |
+          set -eu
+          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
+          export YANXU_CACHE="$RUNNER_TEMP/yanxu-cache"
+          "$yanxu" 包 更新 .
+          "$yanxu" 包 锁 --离线 .
+          "$yanxu" 包 更新 integration/真实数据库
+          "$yanxu" 包 锁 --离线 integration/真实数据库
+          find src tests integration -type f -name '*.yx' -print | while IFS= read -r file; do
+            "$yanxu" 查 "$file"
+          done
+          "$yanxu" 试 tests --json
+          "$yanxu" 文 --json src/言映.yx "$RUNNER_TEMP/api.json"
+          test -s "$RUNNER_TEMP/api.json"
+          "$yanxu" 编 . --release -o "$RUNNER_TEMP/yanxu-orm.yxb"
+          "$yanxu" 编 integration/真实数据库 --release -o "$RUNNER_TEMP/real-databases.yxb"
+          test -s "$RUNNER_TEMP/yanxu-orm.yxb"
+          test -s "$RUNNER_TEMP/real-databases.yxb"
+      - name: SQLite、PostgreSQL、MySQL 与 MariaDB
+        shell: bash
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+          MYSQL_CONTAINER: ${{ job.services.mysql.id }}
+          MARIADB_CONTAINER: ${{ job.services.mariadb.id }}
+        run: |
+          set -euo pipefail
+          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
+          consumer="integration/真实数据库/主.yx"
+          application="$RUNNER_TEMP/real-databases.yxb"
+          postgres_url='postgresql://postgres@127.0.0.1:5432/yanxu_test'
+          mysql_url='mysql://root@127.0.0.1:3306/yanxu_test'
+          mariadb_url='mysql://root@127.0.0.1:3307/yanxu_test'
+
+          "$yanxu" 字节 "$consumer" -- sqlite
+          "$yanxu" 字节 "$consumer" -- postgresql "$postgres_url"
+          "$yanxu" 字节 "$consumer" -- mysql "$mysql_url" MySQL
+          "$yanxu" 字节 "$consumer" -- mysql "$mariadb_url" MariaDB
+
+          "$yanxu" 行 "$application" -- sqlite
+          "$yanxu" 行 "$application" -- postgresql "$postgres_url"
+          "$yanxu" 行 "$application" -- mysql "$mysql_url" MySQL
+          "$yanxu" 行 "$application" -- mysql "$mariadb_url" MariaDB
+
+          postgres_objects="$(docker exec "$POSTGRES_CONTAINER" psql -U postgres -d yanxu_test -Atc \
+            "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name LIKE 'yanxu_orm_it_%'")"
+          mysql_objects="$(docker exec "$MYSQL_CONTAINER" mysql -uroot -NBe \
+            "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name LIKE 'yanxu_orm_it_%'" yanxu_test)"
+          mariadb_objects="$(docker exec "$MARIADB_CONTAINER" mariadb -uroot -NBe \
+            "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name LIKE 'yanxu_orm_it_%'" yanxu_test)"
+          test "$postgres_objects" -eq 0
+          test "$mysql_objects" -eq 0
+          test "$mariadb_objects" -eq 0
+
+          unexpected="$(git diff --name-only -- . ':(exclude)言序.lock' ':(exclude,glob)**/言序.lock')"
+          test -z "$unexpected"
+          test -z "$(git ls-files --others --exclude-standard)"
+
+  metadata:
+    name: 新增元数据门禁
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+      - name: 检查分支、PR 与新增提交
+        shell: sh
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_BRANCH: ${{ github.head_ref || github.ref_name }}
+          PR_TITLE: ${{ github.event.pull_request.title || '' }}
+          PR_BODY: ${{ github.event.pull_request.body || '' }}
+        run: |
+          set -eu
+          if printf '%s\n%s\n%s\n' "$HEAD_BRANCH" "$PR_TITLE" "$PR_BODY" | grep -Eiq 'co[d]ex'; then
+            echo '分支或 PR 元数据包含禁用词'
+            exit 1
+          fi
+          if test -n "$BASE_SHA" && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            if git log "$BASE_SHA"..HEAD --format='%H%n%an%n%ae%n%cn%n%ce%n%s%n%b' | grep -Eiq 'co[d]ex'; then
+              echo '新增提交元数据包含禁用词'
+              exit 1
+            fi
+          fi

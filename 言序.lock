@@ -1,14 +1,31 @@
 lock_version = 2
-manifest_checksum = "5a9c48e2cfae9bddb3d4d329819f41f71f43886ac89c6a79d4eba31945b2f456"
+manifest_checksum = "02b249239fa01c82475e1b751b1d0386147c89f965ea98f2c30acf884db0bb86"
 target = "aarch64-apple-darwin"
 generator = "1.1.12"
 
 [root_dependencies]
+"言令" = "言令@1.0.0#5dab606ad4dc-385c0fb663881f18"
 "言库" = "言库@1.0.0#52875d5e81f8-66de54972fc3e521"
 "言据" = "言据@1.2.0#9f376cc5bbdb-def74ca3b32fd504"
 "言验" = "言验@1.0.0#180cdebe82f8-56a861327ef35160"
 
 [root_dev_dependencies]
+
+[[package]]
+id = "言令@1.0.0#5dab606ad4dc-385c0fb663881f18"
+name = "言令"
+version = "1.0.0"
+source = "git:https://github.com/yanxulang/yanxu-cli.git"
+revision = "bf50b7cff0d8af9a931b8e1f7e9ed2a7be512977"
+checksum = "385c0fb663881f18755af52d7f6f05d5c0d4f899dcd53060c56e15fae4bdd80c"
+entry = "src/言令.yx"
+target = "aarch64-apple-darwin"
+minimum_yanxu = ">=1.1.6"
+
+[package.dependencies]
+
+[package.exports]
+"默认" = "src/言令.yx"
 
 [[package]]
 id = "言库@1.0.0#52875d5e81f8-66de54972fc3e521"

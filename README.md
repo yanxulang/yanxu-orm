@@ -108,6 +108,7 @@ yanbao add orm --package 言映 --version "^1.0"
 - [迁移与升级](docs/MIGRATION.md)
 - [性能](docs/PERFORMANCE.md)
 - [安全模型](docs/SECURITY_MODEL.md)
+- [1.0.0 发布说明](docs/RELEASE_NOTES_1.0.0.md)
 - [贡献指南](CONTRIBUTING.md)
 
 本项目采用 [MIT 许可证](LICENSE)。

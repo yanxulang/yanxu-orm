@@ -8,7 +8,7 @@ generator = "1.1.12"
 "言库海豚" = "言库海豚@1.0.0#95cf019dc8c1-5775421d442a3f5e"
 "言库象城" = "言库象城@1.0.0#c1de1793909c-8c07e57fbc6bbec0"
 "言据" = "言据@1.2.0#9f376cc5bbdb-def74ca3b32fd504"
-"言映" = "言映@0.1.0#e526f172db95-b5a444216f28b881"
+"言映" = "言映@0.1.0#e526f172db95-0572595e7ad33447"
 "言舟" = "言舟@1.0.0#99d8d7217527-e27112eda4e36559"
 
 [root_dev_dependencies]
@@ -146,11 +146,11 @@ minimum_yanxu = ">=1.1.6"
 "默认" = "src/言时.yx"
 
 [[package]]
-id = "言映@0.1.0#e526f172db95-b5a444216f28b881"
+id = "言映@0.1.0#e526f172db95-0572595e7ad33447"
 name = "言映"
 version = "0.1.0"
 source = "path:../.."
-checksum = "b5a444216f28b88150c3e673fc77ea3be5f312464d570cf30325b5b8346c1862"
+checksum = "0572595e7ad33447dc4e57dc1686bc3a59639b9b34bfb0cb40b7833ac19ece8b"
 entry = "src/言映.yx"
 target = "aarch64-apple-darwin"
 minimum_yanxu = ">=1.1.12"

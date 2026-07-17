@@ -72,6 +72,7 @@ jobs:
           for file in README.md LICENSE CHANGELOG.md docs/API.md; do test -s "$file"; done
           test "$(find tests -type f -name '*.yx' | wc -l)" -eq 14
           test "$(find examples -type f -name '*.yx' | wc -l)" -eq 1
+          test "$(find benchmarks -type f -name '*.yx' | wc -l)" -eq 1
           test "$(find integration -type f -name '主.yx' | wc -l)" -eq 1
           grep -F '言序 = ">=1.1.12"' 言序.toml
           grep -F '许可 = "MIT"' 言序.toml
@@ -92,9 +93,11 @@ jobs:
           "$yanxu" 包 锁 --离线 .
           "$yanxu" 包 更新 examples
           "$yanxu" 包 锁 --离线 examples
+          "$yanxu" 包 更新 benchmarks
+          "$yanxu" 包 锁 --离线 benchmarks
           "$yanxu" 包 更新 integration/真实数据库
           "$yanxu" 包 锁 --离线 integration/真实数据库
-          find src tests examples integration -type f -name '*.yx' -print | while IFS= read -r file; do
+          find src tests examples benchmarks integration -type f -name '*.yx' -print | while IFS= read -r file; do
             "$yanxu" 查 "$file"
           done
           "$yanxu" 试 tests --json
@@ -102,9 +105,11 @@ jobs:
           test -s "$RUNNER_TEMP/api.json"
           "$yanxu" 编 . --release -o "$RUNNER_TEMP/yanxu-orm.yxb"
           "$yanxu" 编 examples --release -o "$RUNNER_TEMP/blog-example.yxb"
+          "$yanxu" 编 benchmarks --release -o "$RUNNER_TEMP/orm-benchmark.yxb"
           "$yanxu" 编 integration/真实数据库 --release -o "$RUNNER_TEMP/real-databases.yxb"
           test -s "$RUNNER_TEMP/yanxu-orm.yxb"
           test -s "$RUNNER_TEMP/blog-example.yxb"
+          test -s "$RUNNER_TEMP/orm-benchmark.yxb"
           test -s "$RUNNER_TEMP/real-databases.yxb"
       - name: SQLite、PostgreSQL、MySQL 与 MariaDB
         shell: bash
@@ -122,12 +127,14 @@ jobs:
           mariadb_url='mysql://root@127.0.0.1:3307/yanxu_test'
 
           "$yanxu" 字节 examples/博客模型.yx
+          "$yanxu" 字节 benchmarks/言映性能.yx -- 5
           "$yanxu" 字节 "$consumer" -- sqlite
           "$yanxu" 字节 "$consumer" -- postgresql "$postgres_url"
           "$yanxu" 字节 "$consumer" -- mysql "$mysql_url" MySQL
           "$yanxu" 字节 "$consumer" -- mysql "$mariadb_url" MariaDB
 
           "$yanxu" 行 "$RUNNER_TEMP/blog-example.yxb"
+          "$yanxu" 行 "$RUNNER_TEMP/orm-benchmark.yxb" -- 5
           "$yanxu" 行 "$application" -- sqlite
           "$yanxu" 行 "$application" -- postgresql "$postgres_url"
           "$yanxu" 行 "$application" -- mysql "$mysql_url" MySQL

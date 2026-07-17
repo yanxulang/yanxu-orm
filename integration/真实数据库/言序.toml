@@ -1,0 +1,32 @@
+[包]
+格式 = 2
+名称 = "言映真实数据库消费者"
+版本 = "1.0.0"
+言序 = ">=1.1.12"
+入口 = "主.yx"
+说明 = "验证言映与 SQLite、PostgreSQL、MySQL 及 MariaDB 的真实集成"
+许可 = "MIT"
+作者 = ["言序社区"]
+
+[依赖]
+言映 = { 路径 = "../..", 版 = "^1.0" }
+言库 = { git = "https://github.com/yanxulang/yanxu-db.git", 修订 = "v1.0.0", 版 = "^1.0" }
+言舟 = { git = "https://github.com/yanxulang/yanxu-sqlite.git", 修订 = "v1.0.0", 版 = "^1.0" }
+言库象城 = { git = "https://github.com/yanxulang/yanxu-postgres.git", 修订 = "v1.0.0", 版 = "^1.0" }
+言库海豚 = { git = "https://github.com/yanxulang/yanxu-mysql.git", 修订 = "v1.0.0", 版 = "^1.0" }
+言据 = { git = "https://github.com/yanxulang/yanju.git", 修订 = "v1.2.0", 版 = "^1.2" }
+
+[权限]
+文件 = []
+网络 = ["127.0.0.1", "127.0.0.1:5432", "127.0.0.1:3306", "127.0.0.1:3307", "127.0.0.1:55432", "127.0.0.1:55434", "127.0.0.1:55435", "localhost", "localhost:5432", "localhost:3306", "localhost:3307"]
+TCP监听 = []
+UDP绑定 = []
+环境 = []
+进程 = false
+原生扩展 = true
+
+[导出]
+默认 = "主.yx"
+
+[构建]
+目标 = "字节码"

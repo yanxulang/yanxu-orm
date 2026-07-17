@@ -1,16 +1,18 @@
 [包]
 格式 = 2
 名称 = "言映"
-版本 = "0.1.0"
-言序 = ">=1.1.6"
+版本 = "1.0.0"
+言序 = ">=1.1.12"
 入口 = "src/言映.yx"
 说明 = "言序的模型映射、关系、查询构建、迁移与事务单元 ORM"
 许可 = "MIT"
 作者 = ["言序社区"]
 
 [依赖]
-言库 = { git = "https://github.com/yanxulang/yanxu-db.git", 修订 = "main", 版 = "^0.1" }
-言验 = { git = "https://github.com/yanxulang/yanxu-validate.git", 修订 = "main", 版 = "^0.1" }
+言据 = { git = "https://github.com/yanxulang/yanju.git", 修订 = "v1.2.0", 版 = "^1.2" }
+言库 = { git = "https://github.com/yanxulang/yanxu-db.git", 修订 = "v1.0.0", 版 = "^1.0" }
+言验 = { git = "https://github.com/yanxulang/yanxu-validate.git", 修订 = "v1.0.0", 版 = "^1.0" }
+言令 = { git = "https://github.com/yanxulang/yanxu-cli.git", 修订 = "v1.0.0", 版 = "^1.0" }
 
 [权限]
 文件 = []

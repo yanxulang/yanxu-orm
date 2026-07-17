@@ -1,0 +1,264 @@
+引「../src/言映.yx」为 言映；
+
+引「标准:测试」为 测试；
+
+引「标准:文字」为 文字；
+
+引「包:言库」为 言库；
+
+法 含文（原文：文，片：文）：理 则
+    归 （长度（文字.分割（原文，片）） 大于 1）；
+终
+
+法 有SQL（各SQL：列<文>，片：文）：理 则
+    逐 SQL：文 于 各SQL 则
+        若 含文（SQL，片） 则
+            归 真；
+        终
+    终
+    归 假；
+终
+
+法 有请求（各请求：列<典>，片：文）：理 则
+    逐 请求：典 于 各请求 则
+        若 含文（请求【「SQL」】，片） 则
+            归 真；
+        终
+    终
+    归 假；
+终
+
+令 SQLite请求：列<典> 为 【】；
+
+令 已应用行：列<典> 为 【】；
+
+法 SQLite执行器（请求：典）：典 则
+    追加（SQLite请求，请求）；
+    定 SQL：文 为 请求【「SQL」】；
+    若 文字.始于（SQL，「SELECT version, name, checksum, applied_at FROM」） 则
+        归 {「成功」：真，「行」：已应用行，「影响行数」：0}；
+    终
+    若 文字.始于（SQL，「INSERT INTO "_yanxu_orm_migrations"」） 则
+        定 参数：列 为 请求【「参数」】；
+        追加（已应用行，{「version」：参数【0】，「name」：参数【1】，「checksum」：参数【2】，「applied_at」：参数【3】}）；
+        归 {「成功」：真，「行」：【】，「影响行数」：1}；
+    终
+    若 文字.始于（SQL，「DELETE FROM "_yanxu_orm_migrations"」） 则
+        定 版本号：数 为 请求【「参数」】【0】；
+        令 保留：列<典> 为 【】；
+        逐 行：典 于 已应用行 则
+            若 （行【「version」】 不等于 版本号） 则
+                追加（保留，行）；
+            终
+        终
+        置 已应用行 为 保留；
+        归 {「成功」：真，「行」：【】，「影响行数」：1}；
+    终
+    归 {「成功」：真，「行」：【】，「影响行数」：1}；
+终
+
+定 SQLite连接 为 言库.函数连接（「sqlite」，言库.SQLite方言（），SQLite执行器）；
+
+定 SQLite动作 为 言映.言据迁移（{「版本」：202607170101，「名称」：「创建 SQLite 用户表」，「动作」：【{「种类」：「建表」，「表」：「users」，「字段」：{「id」：{「类型」：「整数」，「主键」：真，「自增」：真}，「name」：{「类型」：「文字」，「长度」：64，「可空」：假，「唯一」：真}，「profile」：{「类型」：「言据」，「存储」：「原生结构」，「可空」：真}}}，{「种类」：「加索引」，「名称」：「idx_users_name」，「表」：「users」，「字段」：【「name」】，「唯一」：真}】}）；
+
+测试.相等（SQLite动作.种类，「言据动作」）；
+
+测试.相等（长度（SQLite动作.校验和），64）；
+
+测试.断言（SQLite动作.是否可逆（），「建表与加索引应可自动生成反向动作」）；
+
+定 SQLite模板：典 为 言映.生成动作迁移（202607170102，「模板动作」）；
+
+测试.相等（长度（SQLite模板【「动作」】），0）；
+
+定 SQLite迁移器 为 言映.默认迁移器（SQLite连接）；
+
+定 SQLite计划：列 为 SQLite迁移器.干运行升级（【SQLite动作】）；
+
+测试.相等（SQLite计划【0】【「种类」】，「言据动作」）；
+
+测试.相等（长度（SQLite计划【0】【「SQL列」】），2）；
+
+测试.断言（有SQL（SQLite计划【0】【「SQL列」】，「CREATE TABLE "users"」），「SQLite 应生成引用后的建表 SQL」）；
+
+测试.断言（有SQL（SQLite计划【0】【「SQL列」】，「"id" INTEGER PRIMARY KEY AUTOINCREMENT」），「SQLite 应生成原生自增主键」）；
+
+测试.断言（有SQL（SQLite计划【0】【「SQL列」】，「"profile" TEXT」），「SQLite 原生结构言据字段应退化为可查询文本」）；
+
+测试.断言（有SQL（SQLite计划【0】【「SQL列」】，「CREATE UNIQUE INDEX "idx_users_name"」），「SQLite 应生成唯一索引」）；
+
+测试.相等（长度（SQLite迁移器.升级（【SQLite动作】）），1）；
+
+测试.相等（长度（已应用行），1）；
+
+测试.断言（有请求（SQLite请求，「CREATE TABLE "users"」），「动作迁移升级应执行建表 SQL」）；
+
+定 SQLite回退计划：列 为 SQLite迁移器.干运行回退（【SQLite动作】，1）；
+
+测试.相等（长度（SQLite回退计划【0】【「SQL列」】），1）；
+
+测试.相等（SQLite回退计划【0】【「SQL列」】【0】，「DROP TABLE "users"」）；
+
+测试.相等（长度（SQLite迁移器.回退（【SQLite动作】，1）），1）；
+
+测试.相等（长度（已应用行），0）；
+
+测试.断言（有请求（SQLite请求，「DROP TABLE "users"」），「动作迁移回退应执行自动反向 SQL」）；
+
+定 既有表索引动作 为 言映.动作迁移（202607170108，「既有表索引」，【{「种类」：「加索引」，「名称」：「idx_legacy_name」，「表」：「legacy」，「字段」：【「name」】}】，空）；
+
+测试.相等（既有表索引动作.降级语句（言库.SQLite方言（））【0】，「DROP INDEX "idx_legacy_name"」）；
+
+令 直接执行错误：典 为 {}；
+
+试 则
+    SQLite动作.执行升级（SQLite连接）；
+救 所误 则
+    置 直接执行错误 为 言映.错误详情（所误）；
+终
+
+测试.相等（直接执行错误【「代码」】，「YANYING_MIGRATION_ACTION_CONTEXT」）；
+
+定 不可逆动作 为 言映.动作迁移（202607170103，「不可逆删表」，【{「种类」：「删表」，「表」：「legacy」}】，空）；
+
+测试.断言（非 不可逆动作.是否可逆（），「删表未给显式回退动作时应不可逆」）；
+
+定 显式可逆动作 为 言映.动作迁移（202607170104，「显式回退删表」，【{「种类」：「删表」，「表」：「legacy」}】，【{「种类」：「建表」，「表」：「legacy」，「字段」：{「id」：{「类型」：「整数」，「主键」：真}}}】）；
+
+测试.断言（显式可逆动作.是否可逆（），「显式回退动作应使删表迁移可逆」）；
+
+定 已解析动作 为 言映.解析迁移（「据【「版本\」：202607170105，「名称\」：「解析动作\」，「动作\」：列【据【「种类\」：「原始SQL\」，「SQL\」：「SELECT 1\」，「回退SQL\」：「SELECT 1\」】】】」）；
+
+测试.相等（已解析动作.种类，「言据动作」）；
+
+定 注入名称动作 为 言映.动作迁移（202607170106，「引用注入名称」，【{「种类」：「建表」，「表」：「users"; DROP TABLE audit; --」，「字段」：{「id」：{「类型」：「整数」}}}】，空）；
+
+定 注入名称计划：列 为 SQLite迁移器.干运行升级（【注入名称动作】）；
+
+测试.断言（含文（注入名称计划【0】【「SQL」】，「CREATE TABLE "users""; DROP TABLE audit; --"」），「表名内容应整体引用而不能成为 SQL」）；
+
+令 SQLite方言错误：典 为 {}；
+
+试 则
+    SQLite迁移器.干运行升级（【言映.动作迁移（202607170107，「SQLite 外键限制」，【{「种类」：「加外键」，「名称」：「fk_user_group」，「表」：「users」，「字段」：【「group_id」】，「目标表」：「groups」，「目标字段」：【「id」】}】，空）】）；
+救 所误 则
+    置 SQLite方言错误 为 言映.错误详情（所误）；
+终
+
+测试.相等（SQLite方言错误【「代码」】，「YANYING_MIGRATION_ACTION_DIALECT」）；
+
+令 PostgreSQL请求：列<典> 为 【】；
+
+法 PostgreSQL执行器（请求：典）：典 则
+    追加（PostgreSQL请求，请求）；
+    若 文字.始于（请求【「SQL」】，「SELECT version, name, checksum, applied_at FROM」） 则
+        归 {「成功」：真，「行」：【】，「影响行数」：0}；
+    终
+    归 {「成功」：真，「行」：【】，「影响行数」：1}；
+终
+
+定 PostgreSQL连接 为 言库.函数连接（「postgresql」，言库.PostgreSQL方言（），PostgreSQL执行器）；
+
+定 PostgreSQL动作 为 言映.动作迁移（202607170201，「PostgreSQL 完整动作」，【{「种类」：「建表」，「表」：「accounts」，「字段」：{「id」：{「类型」：「大整数」，「自增」：真}，「group_id」：{「类型」：「整数」，「可空」：假}，「profile」：{「类型」：「言据」，「存储」：「原生结构」}，「amount」：{「类型」：「小数」，「精度」：10，「小数位」：0}，「score」：{「类型」：「整数」，「可空」：假，「默认」：0，「检查」：「score >= 0」}}}，{「种类」：「加列」，「表」：「accounts」，「列」：「email」，「定义」：{「类型」：「文字」，「长度」：128}}，{「种类」：「改列名」，「表」：「accounts」，「原列」：「email」，「新列」：「email_address」}，{「种类」：「改列」，「表」：「accounts」，「列」：「score」，「定义」：{「类型」：「大整数」，「可空」：假，「默认」：1}，「原定义」：{「类型」：「整数」，「可空」：假，「默认」：0}}，{「种类」：「加索引」，「名称」：「idx_accounts_score」，「表」：「accounts」，「字段」：【「score」】，「唯一」：真，「条件」：「score > 0」}，{「种类」：「加外键」，「名称」：「fk_accounts_group」，「表」：「accounts」，「字段」：【「group_id」】，「目标表」：「groups」，「目标字段」：【「id」】，「删除」：「级联」}，{「种类」：「加检查」，「名称」：「ck_accounts_score」，「表」：「accounts」，「表达式」：「score >= 0」}，{「种类」：「原始SQL」，「SQL」：「UPDATE accounts SET score = 1 WHERE score = 0」，「回退SQL」：「UPDATE accounts SET score = 0 WHERE score = 1」}，{「种类」：「改表名」，「原表」：「accounts」，「新表」：「accounts_archive」}】，空）；
+
+测试.断言（PostgreSQL动作.是否可逆（），「具备原定义和回退 SQL 的 PostgreSQL 动作应可自动回退」）；
+
+定 PostgreSQL计划：列 为 言映.迁移器（PostgreSQL连接，「public.orm_migrations」，61）.干运行升级（【PostgreSQL动作】）；
+
+定 PostgreSQLSQL：列<文> 为 PostgreSQL计划【0】【「SQL列」】；
+
+测试.相等（长度（PostgreSQLSQL），11）；
+
+测试.断言（有SQL（PostgreSQLSQL，「"id" BIGSERIAL PRIMARY KEY」），「PostgreSQL 应生成 BIGSERIAL 主键」）；
+
+测试.断言（有SQL（PostgreSQLSQL，「"profile" JSONB」），「PostgreSQL 原生结构言据字段应使用 JSONB」）；
+
+测试.断言（有SQL（PostgreSQLSQL，「"amount" DECIMAL(10,0)」），「小数位零应生成有效定点类型」）；
+
+测试.断言（有SQL（PostgreSQLSQL，「ALTER COLUMN "score" TYPE BIGINT」），「PostgreSQL 改列应生成类型语句」）；
+
+测试.断言（有SQL（PostgreSQLSQL，「ALTER COLUMN "score" SET NOT NULL」），「PostgreSQL 改列应生成非空语句」）；
+
+测试.断言（有SQL（PostgreSQLSQL，「CREATE UNIQUE INDEX "idx_accounts_score"」），「PostgreSQL 应生成唯一部分索引」）；
+
+测试.断言（有SQL（PostgreSQLSQL，「WHERE score > 0」），「PostgreSQL 应保留已校验的部分索引表达式」）；
+
+测试.断言（有SQL（PostgreSQLSQL，「ADD CONSTRAINT "fk_accounts_group" FOREIGN KEY」），「PostgreSQL 应生成外键约束」）；
+
+测试.断言（有SQL（PostgreSQLSQL，「ADD CONSTRAINT "ck_accounts_score" CHECK (score >= 0)」），「PostgreSQL 应生成检查约束」）；
+
+测试.断言（有SQL（PostgreSQLSQL，「RENAME TO "accounts_archive"」），「PostgreSQL 应生成改表名动作」）；
+
+定 PostgreSQL回退SQL：列<文> 为 PostgreSQL动作.降级语句（言库.PostgreSQL方言（））；
+
+测试.相等（长度（PostgreSQL回退SQL），11）；
+
+测试.断言（含文（PostgreSQL回退SQL【0】，「ALTER TABLE "accounts_archive" RENAME TO "accounts"」），「PostgreSQL 自动回退应先恢复表名」）；
+
+测试.断言（有SQL（PostgreSQL回退SQL，「DROP CONSTRAINT "ck_accounts_score"」），「PostgreSQL 自动回退应删除检查约束」）；
+
+测试.断言（有SQL（PostgreSQL回退SQL，「DROP CONSTRAINT "fk_accounts_group"」），「PostgreSQL 自动回退应删除外键约束」）；
+
+测试.断言（有SQL（PostgreSQL回退SQL，「ALTER COLUMN "score" TYPE INTEGER」），「PostgreSQL 自动回退应恢复原列类型」）；
+
+测试.断言（有SQL（PostgreSQL回退SQL，「RENAME COLUMN "email_address" TO "email"」），「PostgreSQL 自动回退应恢复列名」）；
+
+测试.断言（有SQL（PostgreSQL回退SQL，「DROP COLUMN "email"」），「PostgreSQL 自动回退应删除新增列」）；
+
+令 表达式错误：典 为 {}；
+
+试 则
+    言映.迁移器（PostgreSQL连接，「public.orm_migrations」，62）.干运行升级（【言映.动作迁移（202607170202，「拒绝表达式注入」，【{「种类」：「加索引」，「名称」：「idx_bad」，「表」：「accounts」，「字段」：【「score」】，「条件」：「score > 0; DROP TABLE audit」}】，空）】）；
+救 所误 则
+    置 表达式错误 为 言映.错误详情（所误）；
+终
+
+测试.相等（表达式错误【「代码」】，「YANYING_MIGRATION_ACTION_EXPRESSION」）；
+
+令 主键错误：典 为 {}；
+
+试 则
+    言映.迁移器（PostgreSQL连接，「public.orm_migrations」，63）.干运行升级（【言映.动作迁移（202607170203，「拒绝主键冲突」，【{「种类」：「建表」，「表」：「bad_keys」，「主键」：【「id」】，「字段」：{「id」：{「类型」：「整数」，「自增」：真}}}】，空）】）；
+救 所误 则
+    置 主键错误 为 言映.错误详情（所误）；
+终
+
+测试.相等（主键错误【「代码」】，「YANYING_MIGRATION_ACTION_PRIMARY_KEY」）；
+
+令 MySQL请求：列<典> 为 【】；
+
+法 MySQL执行器（请求：典）：典 则
+    追加（MySQL请求，请求）；
+    定 SQL：文 为 请求【「SQL」】；
+    若 （含文（SQL，「GET_LOCK」） 或 含文（SQL，「RELEASE_LOCK」）） 则
+        归 {「成功」：真，「列名」：【「lock_result」】，「行」：【{「lock_result」：1}】，「影响行数」：0}；
+    终
+    若 文字.始于（SQL，「SELECT version, name, checksum, applied_at FROM」） 则
+        归 {「成功」：真，「行」：【】，「影响行数」：0}；
+    终
+    归 {「成功」：真，「行」：【】，「影响行数」：1}；
+终
+
+定 MySQL连接 为 言库.函数连接（「mysql」，言库.MySQL方言（），MySQL执行器）；
+
+定 MySQL动作 为 言映.动作迁移（202607170301，「MySQL 完整动作」，【{「种类」：「建表」，「表」：「accounts」，「字段」：{「id」：{「类型」：「大整数」，「自增」：真}，「group_id」：{「类型」：「整数」，「可空」：假}，「profile」：{「类型」：「言据」，「存储」：「原生结构」}}}，{「种类」：「加索引」，「名称」：「idx_accounts_group」，「表」：「accounts」，「字段」：【「group_id」】}，{「种类」：「加外键」，「名称」：「fk_accounts_group」，「表」：「accounts」，「字段」：【「group_id」】，「目标表」：「groups」，「目标字段」：【「id」】}，{「种类」：「加检查」，「名称」：「ck_accounts_group」，「表」：「accounts」，「表达式」：「group_id > 0」}】，空）；
+
+定 MySQL计划：列 为 言映.迁移器（MySQL连接，「orm_migrations」，71）.干运行升级（【MySQL动作】）；
+
+定 MySQLSQL：列<文> 为 MySQL计划【0】【「SQL列」】；
+
+测试.断言（有SQL（MySQLSQL，「`id` BIGINT AUTO_INCREMENT PRIMARY KEY」），「MySQL 应生成自增主键」）；
+
+测试.断言（有SQL（MySQLSQL，「`profile` JSON」），「MySQL 原生结构言据字段应使用 JSON」）；
+
+测试.断言（有SQL（MySQLSQL，「ENGINE=InnoDB」），「MySQL 建表应使用事务引擎」）；
+
+测试.断言（有SQL（MySQLSQL，「ADD CONSTRAINT `fk_accounts_group` FOREIGN KEY」），「MySQL 应生成外键约束」）；
+
+测试.断言（有SQL（MySQLSQL，「ADD CONSTRAINT `ck_accounts_group` CHECK (group_id > 0)」），「MySQL 应生成检查约束」）；
+
+定 MySQL回退SQL：列<文> 为 MySQL动作.降级语句（言库.MySQL方言（））；
+
+测试.相等（长度（MySQL回退SQL），1）；
+
+测试.断言（有SQL（MySQL回退SQL，「DROP TABLE `accounts`」），「MySQL 自动回退应删除新表」）；

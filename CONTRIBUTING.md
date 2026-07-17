@@ -29,15 +29,13 @@ yanxu 包 锁 --离线 integration/真实数据库
 格式、静态检查和规格：
 
 ```sh
-find src tests examples benchmarks integration -name '*.yx' ! -path 'src/言映.yx' -exec yanxu 格 --写 {} \;
-yanxu 格 src/言映.yx > /tmp/言映.yx.formatted
-cmp -s src/言映.yx /tmp/言映.yx.formatted
+find src tests examples benchmarks integration -name '*.yx' -exec yanxu 格 --写 {} \;
 find src tests examples benchmarks integration -name '*.yx' -exec yanxu 查 {} \;
 yanxu 试 tests --json
 yanxu 文 --json src/言映.yx /tmp/yanxu-orm-api.json
 ```
 
-`src/言映.yx`的 Release 模块接近当前 YXB 单模块 32 MiB 上限。不要直接对它执行批量 `--写`；格式比对不一致时，应先拆分职责模块，再逐步格式化，并在每一步复跑 Release 构建与模块大小检查。
+`src/言映.yx`仍受当前 YXB 单模块 32 MiB 上限约束。增加主入口实现前优先把私有职责下沉到内核模块，并在每一步复跑格式、静态检查和 Release 构建。
 
 构建和可执行消费者：
 

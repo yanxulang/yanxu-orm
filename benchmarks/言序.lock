@@ -4,7 +4,7 @@ target = "aarch64-apple-darwin"
 generator = "1.1.12"
 
 [root_dependencies]
-"言映" = "言映@0.1.0#a5b4b144f221-6d11d956d8363fb3"
+"言映" = "言映@0.1.0#a5b4b144f221-c0487fd64c8b6944"
 "言舟" = "言舟@1.0.0#99d8d7217527-e27112eda4e36559"
 
 [root_dev_dependencies]
@@ -94,11 +94,11 @@ minimum_yanxu = ">=1.1.6"
 "默认" = "src/言时.yx"
 
 [[package]]
-id = "言映@0.1.0#a5b4b144f221-6d11d956d8363fb3"
+id = "言映@0.1.0#a5b4b144f221-c0487fd64c8b6944"
 name = "言映"
 version = "0.1.0"
 source = "path:.."
-checksum = "6d11d956d8363fb3e48a63fe5d34d8ab0dba0faf4faae3c8af45a6695339e3e5"
+checksum = "c0487fd64c8b69445bb3430079771c6a70693048484ead890a55832204e7db01"
 entry = "src/言映.yx"
 target = "aarch64-apple-darwin"
 minimum_yanxu = ">=1.1.12"

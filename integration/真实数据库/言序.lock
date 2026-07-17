@@ -1,5 +1,5 @@
 lock_version = 2
-manifest_checksum = "831431a7e018a8b75d8cc6c16b4f0b4f20afa02e3a18ee5b499a819aca7f4f8d"
+manifest_checksum = "84c314af0ed26013d646c1cd9bd96fb35c16a55af7cc165fde2e59e56f455816"
 target = "aarch64-apple-darwin"
 generator = "1.1.12"
 
@@ -8,7 +8,7 @@ generator = "1.1.12"
 "言库海豚" = "言库海豚@1.0.0#95cf019dc8c1-5775421d442a3f5e"
 "言库象城" = "言库象城@1.0.0#c1de1793909c-8c07e57fbc6bbec0"
 "言据" = "言据@1.2.0#9f376cc5bbdb-def74ca3b32fd504"
-"言映" = "言映@0.1.0#e526f172db95-3a83a693261e2224"
+"言映" = "言映@1.0.0#e526f172db95-6a6962e39d3fc052"
 "言舟" = "言舟@1.0.0#99d8d7217527-e27112eda4e36559"
 
 [root_dev_dependencies]
@@ -146,11 +146,11 @@ minimum_yanxu = ">=1.1.6"
 "默认" = "src/言时.yx"
 
 [[package]]
-id = "言映@0.1.0#e526f172db95-3a83a693261e2224"
+id = "言映@1.0.0#e526f172db95-6a6962e39d3fc052"
 name = "言映"
-version = "0.1.0"
+version = "1.0.0"
 source = "path:../.."
-checksum = "3a83a693261e2224b41bfdba418f9562845b94fff7f96d1bb953578f16608573"
+checksum = "6a6962e39d3fc05286ed739bf63557fadd1c849b574d05a3b63f144a6f3c3e96"
 entry = "src/言映.yx"
 target = "aarch64-apple-darwin"
 minimum_yanxu = ">=1.1.12"

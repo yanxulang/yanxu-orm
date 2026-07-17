@@ -1,5 +1,5 @@
 lock_version = 2
-manifest_checksum = "02b249239fa01c82475e1b751b1d0386147c89f965ea98f2c30acf884db0bb86"
+manifest_checksum = "5fa927f2a4d3733a1dcb04b085c19fca7f5c8a8a7a54274529924ca28f4b0729"
 target = "aarch64-apple-darwin"
 generator = "1.1.12"
 

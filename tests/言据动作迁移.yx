@@ -110,15 +110,19 @@
 
 定 SQLite回退计划：列 为 SQLite迁移器.干运行回退（【SQLite动作】，1）；
 
-测试.相等（SQLite回退计划【0】【「SQL列」】【0】，「DROP INDEX "idx_users_name"」）；
+测试.相等（长度（SQLite回退计划【0】【「SQL列」】），1）；
 
-测试.断言（有SQL（SQLite回退计划【0】【「SQL列」】，「DROP TABLE "users"」），「自动回退应逆序删除索引和表」）；
+测试.相等（SQLite回退计划【0】【「SQL列」】【0】，「DROP TABLE "users"」）；
 
 测试.相等（长度（SQLite迁移器.回退（【SQLite动作】，1）），1）；
 
 测试.相等（长度（已应用行），0）；
 
 测试.断言（有请求（SQLite请求，「DROP TABLE "users"」），「动作迁移回退应执行自动反向 SQL」）；
+
+定 既有表索引动作 为 言映.动作迁移（202607170108，「既有表索引」，【{「种类」：「加索引」，「名称」：「idx_legacy_name」，「表」：「legacy」，「字段」：【「name」】}】，空）；
+
+测试.相等（既有表索引动作.降级语句（言库.SQLite方言（））【0】，「DROP INDEX "idx_legacy_name"」）；
 
 令 直接执行错误：典 为 {}；
 
@@ -295,10 +299,6 @@
 
 定 MySQL回退SQL：列<文> 为 MySQL动作.降级语句（言库.MySQL方言（））；
 
-测试.断言（有SQL（MySQL回退SQL，「DROP CHECK `ck_accounts_group`」），「MySQL 自动回退应删除检查约束」）；
-
-测试.断言（有SQL（MySQL回退SQL，「DROP FOREIGN KEY `fk_accounts_group`」），「MySQL 自动回退应删除外键约束」）；
-
-测试.断言（有SQL（MySQL回退SQL，「DROP INDEX `idx_accounts_group` ON `accounts`」），「MySQL 自动回退应在表上删除索引」）；
+测试.相等（长度（MySQL回退SQL），1）；
 
 测试.断言（有SQL（MySQL回退SQL，「DROP TABLE `accounts`」），「MySQL 自动回退应删除新表」）；

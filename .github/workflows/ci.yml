@@ -63,17 +63,37 @@ jobs:
           ref: v1.1.12
       - name: 构建言序 1.1.12
         run: cargo build --manifest-path .yanxu/toolchain/Cargo.toml --locked --release --bin yanxu
-      - name: 清单、权限与项目结构
+      - name: 清单、版本、权限与项目结构
         shell: sh
         run: |
           set -eu
           yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
           "$yanxu" 包 .
-          for file in README.md LICENSE CHANGELOG.md docs/API.md; do test -s "$file"; done
+          for file in README.md LICENSE CHANGELOG.md COMPATIBILITY.md SECURITY.md CONTRIBUTING.md \
+            docs/API.md docs/GUIDE.md docs/ARCHITECTURE.md docs/MIGRATION.md \
+            docs/PERFORMANCE.md docs/SECURITY_MODEL.md docs/RELEASE_NOTES_1.0.0.md; do
+            test -s "$file"
+          done
           test "$(find tests -type f -name '*.yx' | wc -l)" -eq 14
           test "$(find examples -type f -name '*.yx' | wc -l)" -eq 1
           test "$(find benchmarks -type f -name '*.yx' | wc -l)" -eq 1
           test "$(find integration -type f -name '主.yx' | wc -l)" -eq 1
+          test "$(find src tests examples benchmarks integration -type f -name '*.yx' | wc -l)" -eq 27
+          for manifest in 言序.toml examples/言序.toml benchmarks/言序.toml integration/真实数据库/言序.toml; do
+            version="$(sed -n 's/^版本 = "\([^"]*\)"$/\1/p' "$manifest" | head -n 1)"
+            test "$version" = "1.0.0"
+          done
+          grep -Fq '公 定 版本：文 为 「1.0.0」；' src/言映.yx
+          grep -Fq '言映 = { 路径 = "..", 版 = "^1.0" }' examples/言序.toml
+          grep -Fq '言映 = { 路径 = "..", 版 = "^1.0" }' benchmarks/言序.toml
+          grep -Fq '言映 = { 路径 = "../..", 版 = "^1.0" }' integration/真实数据库/言序.toml
+          for lock in examples/言序.lock benchmarks/言序.lock integration/真实数据库/言序.lock; do
+            grep -Fq '"言映" = "言映@1.0.0#' "$lock"
+          done
+          if git grep -n -E '(0\.1\.0|\^0\.1)' -- . ':(exclude)CHANGELOG.md'; then
+            echo '发现活跃的旧版本引用'
+            exit 1
+          fi
           grep -F '言序 = ">=1.1.12"' 言序.toml
           grep -F '许可 = "MIT"' 言序.toml
           grep -F '文件 = []' 言序.toml
@@ -83,6 +103,29 @@ jobs:
           grep -F '环境 = []' 言序.toml
           grep -F '进程 = false' 言序.toml
           grep -F '原生扩展 = false' 言序.toml
+      - name: 格式、README 与文档结构
+        shell: sh
+        run: |
+          set -eu
+          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
+          source_list="$RUNNER_TEMP/yanxu-orm-sources.txt"
+          find src tests examples benchmarks integration -type f -name '*.yx' -print | sort > "$source_list"
+          test "$(wc -l < "$source_list")" -eq 27
+          while IFS= read -r file; do
+            "$yanxu" 格 --写 "$file"
+          done < "$source_list"
+          git diff --exit-code -- src tests examples benchmarks integration
+
+          for heading in '# 言映' '## 主要能力' '## 安装' '## 五分钟示例' \
+            '## 错误处理' '## 权限与兼容性' '## 已知边界' '## 文档'; do
+            grep -Fx "$heading" README.md
+          done
+          grep -Fq '[MIT 许可证](LICENSE)' README.md
+
+          for file in README.md CHANGELOG.md COMPATIBILITY.md SECURITY.md CONTRIBUTING.md docs/*.md; do
+            fences="$(grep -c '^```' "$file" || true)"
+            test $((fences % 2)) -eq 0
+          done
       - name: 锁文件、静态检查、规格与构建
         shell: sh
         run: |
@@ -103,6 +146,16 @@ jobs:
           "$yanxu" 试 tests --json
           "$yanxu" 文 --json src/言映.yx "$RUNNER_TEMP/api.json"
           test -s "$RUNNER_TEMP/api.json"
+          test "$(jq '.declarations | length' "$RUNNER_TEMP/api.json")" -eq 80
+          test "$(jq '[.declarations[] | select(.kind == "class") | .methods[]] | length' "$RUNNER_TEMP/api.json")" -eq 271
+          jq -r '.declarations[].name' "$RUNNER_TEMP/api.json" | sort -u > "$RUNNER_TEMP/api-declarations.txt"
+          while IFS= read -r name; do
+            grep -Fq "$name" docs/API.md
+          done < "$RUNNER_TEMP/api-declarations.txt"
+          jq -r '.declarations[] | select(.kind == "class") | .methods[].name' "$RUNNER_TEMP/api.json" | sort -u > "$RUNNER_TEMP/api-methods.txt"
+          while IFS= read -r name; do
+            grep -Fq "$name" docs/API.md
+          done < "$RUNNER_TEMP/api-methods.txt"
           "$yanxu" 编 . --release -o "$RUNNER_TEMP/yanxu-orm.yxb"
           "$yanxu" 编 examples --release -o "$RUNNER_TEMP/blog-example.yxb"
           "$yanxu" 编 benchmarks --release -o "$RUNNER_TEMP/orm-benchmark.yxb"

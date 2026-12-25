@@ -60,8 +60,8 @@ jobs:
         with:
           repository: YanXuLang/yanxu
           path: .yanxu/toolchain
-          ref: v1.1.12
-      - name: 构建言序 1.1.12
+          ref: v1.2.1
+      - name: 构建言序 1.2.1
         run: cargo build --manifest-path .yanxu/toolchain/Cargo.toml --locked --release --bin yanxu
       - name: 清单、版本、权限与项目结构
         shell: sh
@@ -78,7 +78,7 @@ jobs:
           test "$(find examples -type f -name '*.yx' | wc -l)" -eq 1
           test "$(find benchmarks -type f -name '*.yx' | wc -l)" -eq 1
           test "$(find integration -type f -name '主.yx' | wc -l)" -eq 1
-          test "$(find src tests examples benchmarks integration -type f -name '*.yx' | wc -l)" -eq 27
+          test "$(find src tests examples benchmarks integration -type f -name '*.yx' | wc -l)" -eq 33
           for manifest in 言序.toml examples/言序.toml benchmarks/言序.toml integration/真实数据库/言序.toml; do
             version="$(sed -n 's/^版本 = "\([^"]*\)"$/\1/p' "$manifest" | head -n 1)"
             test "$version" = "1.0.0"
@@ -94,7 +94,7 @@ jobs:
             echo '发现活跃的旧版本引用'
             exit 1
           fi
-          grep -F '言序 = ">=1.1.12"' 言序.toml
+          grep -F '言序 = ">=1.2.1"' 言序.toml
           grep -F '许可 = "MIT"' 言序.toml
           grep -F '文件 = []' 言序.toml
           grep -F '网络 = []' 言序.toml
@@ -110,7 +110,7 @@ jobs:
           yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
           source_list="$RUNNER_TEMP/yanxu-orm-sources.txt"
           find src tests examples benchmarks integration -type f -name '*.yx' -print | sort > "$source_list"
-          test "$(wc -l < "$source_list")" -eq 27
+          test "$(wc -l < "$source_list")" -eq 33
           while IFS= read -r file; do
             "$yanxu" 格 --写 "$file"
           done < "$source_list"

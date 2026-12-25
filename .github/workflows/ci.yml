@@ -81,14 +81,14 @@ jobs:
           test "$(find src tests examples benchmarks integration -type f -name '*.yx' | wc -l)" -eq 33
           for manifest in 言序.toml examples/言序.toml benchmarks/言序.toml integration/真实数据库/言序.toml; do
             version="$(sed -n 's/^版本 = "\([^"]*\)"$/\1/p' "$manifest" | head -n 1)"
-            test "$version" = "1.0.0"
+            test "$version" = "1.1.0"
           done
-          grep -Fq '公 定 版本：文 为 「1.0.0」；' src/言映.yx
+          grep -Fq '公 定 版本：文 为 「1.1.0」；' src/言映.yx
           grep -Fq '言映 = { 路径 = "..", 版 = "^1.0" }' examples/言序.toml
           grep -Fq '言映 = { 路径 = "..", 版 = "^1.0" }' benchmarks/言序.toml
           grep -Fq '言映 = { 路径 = "../..", 版 = "^1.0" }' integration/真实数据库/言序.toml
           for lock in examples/言序.lock benchmarks/言序.lock integration/真实数据库/言序.lock; do
-            grep -Fq '"言映" = "言映@1.0.0#' "$lock"
+            grep -Fq '"言映" = "言映@1.1.0#' "$lock"
           done
           if git grep -n -E '(0\.1\.0|\^0\.1)' -- . ':(exclude)CHANGELOG.md'; then
             echo '发现活跃的旧版本引用'

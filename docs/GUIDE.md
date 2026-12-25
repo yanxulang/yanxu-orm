@@ -6,7 +6,7 @@
 
 ```toml
 [依赖]
-言映 = { git = "https://github.com/yanxulang/yanxu-orm.git", 修订 = "v1.0.0", 版 = "^1.0" }
+言映 = { git = "https://github.com/yanxulang/yanxu-orm.git", 修订 = "v1.1.0", 版 = "^1.0" }
 言舟 = { git = "https://github.com/yanxulang/yanxu-sqlite.git", 修订 = "v1.0.0", 版 = "^1.0" }
 ```
 

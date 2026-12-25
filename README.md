@@ -2,7 +2,7 @@
 
 言映（`yanxu-orm`）是言序的显式模型映射与数据库工作流库。它使用 `言库` 的连接、方言和事务协议执行参数化 SQL，使用 `言验` 复用字段验证，并把模型、查询、关系、迁移和种子保留为可组合对象，不隐式打开连接，也不依赖全局事务状态。
 
-当前稳定线为 `1.0.x`，本文档对应 `1.0.0`。
+当前稳定线为 `1.x`，本文档对应 `1.1.0`。
 
 ## 主要能力
 
@@ -26,7 +26,7 @@ yanbao add orm --package 言映 --version "^1.0"
 
 ```toml
 [依赖]
-言映 = { git = "https://github.com/yanxulang/yanxu-orm.git", 修订 = "v1.0.0", 版 = "^1.0" }
+言映 = { git = "https://github.com/yanxulang/yanxu-orm.git", 修订 = "v1.1.0", 版 = "^1.0" }
 言舟 = { git = "https://github.com/yanxulang/yanxu-sqlite.git", 修订 = "v1.0.0", 版 = "^1.0" }
 ```
 
